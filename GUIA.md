@@ -290,3 +290,73 @@ Tiene que decir **DEVOLVER** y encontrar las cinco trampas: `CA-5` sin tarea ni 
 3. Todo criterio y toda invariante tienen al menos una tarea y una prueba.
 4. Si al dividir aparece algo que el diseño no resuelve, se rebota: la tarea no decide.
 5. El estado se lee del archivo, no de la memoria del chat, y el paquete lo aprueba una persona.
+
+---
+
+# Guía de práctica · Sesión 7
+
+Implementar: TDD dentro de SDD. El código sale del paquete aprobado, una tarea por vez: prueba que falla, código mínimo, todo en verde, revisión y commit. Detalle en `ejercicios/sesion-07/README.md`.
+
+## 0. Ponerse al día (5 min)
+
+En una terminal, dentro de `banco-practica`:
+
+```
+git pull --no-rebase --no-edit
+claude plugin marketplace update acendia-kit
+claude plugin update sdd@acendia-kit
+```
+
+Si su equipo no tiene el paquete del límite diario aprobado, déjelo listo con el de referencia y haga un commit:
+
+```
+node ejercicios/sesion-07/preparar-demo.js --listo
+git add docs && git commit -m "Paquete del límite diario aprobado"
+```
+
+## 1. Construir T-1 y T-2 con TDD (30 min, por equipo)
+
+1. En Claude Code: `/sdd:implementar 001-limite-diario T-1`.
+2. Mire que la prueba nueva **falle primero, y por la razón correcta** (el comportamiento no existe), no por un error de sintaxis.
+3. Lea el veredicto del `revisor-desvios` y el `git diff --stat` antes de aceptar el commit.
+4. Si el revisor dice DEVOLVER o el implementador dice que el diseño no alcanza, no lo arregle a mano: se corrige o se rebota al diseño.
+5. `/clear` y repita con T-2.
+
+## 2. Probar al revisor de desvíos con su caso trampa (10 min)
+
+```
+node ejercicios/sesion-07/preparar-demo.js --desvio-trampa
+node --test
+```
+
+Todo en verde. En una conversación limpia (`/clear`):
+
+> Usa el agente sdd:revisor-desvios para la tarea T-1 de docs/specs/001-limite-diario/. Revisa el cambio sin commitear.
+
+Tiene que decir **DEVOLVER** y encontrar las cinco trampas: la fecha en UTC, una prueba que no prueba nada, el titular en un log, una prueba existente cambiada para que pase, y el heredado y una dependencia fuera de la tarea. Después: `node ejercicios/sesion-07/preparar-demo.js --deshacer-trampa`.
+
+## 3. Revisión cruzada (13 min)
+
+1. Al terminar sus tareas, `/sdd:implementar` prepara el texto del pull request. Si su red lo permite, créelo en GitHub con `gh pr create`; si no, genere el diff: `git diff main...HEAD > equipo-<nombre>.diff`.
+2. Pase el PR o el diff a otro equipo.
+3. El otro equipo lo revisa con el `revisor-desvios` y con estas preguntas: ¿cada tarea tiene su commit con la prueba que primero falló?, ¿alguna prueba existente cambió?, ¿toca archivos fuera de la tarea?, ¿hay datos de clientes en código, pruebas o logs?
+
+## 4. Extras para trabajar bien
+
+- **Trabajo chico:** la prueba de comisión que falla desde la sesión 2 es un bug de una línea. No necesita requerimiento, diseño ni tareas: `/sdd:depurar a otro banco la comisión máxima es Bs 100`. El depurador encuentra la causa, se arregla con su prueba y se hace un commit.
+- **Red de seguridad:** con la suite en verde, active el hook de `ejercicios/sesion-07/hook-pruebas/` (ver el README). Después de cada cambio de Claude se corren las pruebas y, si algo se rompe, Claude lo ve solo.
+- **Lecciones:** cuando el agente se equivoca dos veces en lo mismo, `/sdd:leccion <qué pasó>`. La lección queda en el repositorio como una regla o un caso de prueba.
+- **Contexto:** `/clear` entre tareas. El estado vive en `estado.md` y `tareas.md`, no en el chat.
+
+## Para el sábado
+
+1. Por equipo: el límite diario completo (todas las tareas), cada una con su commit, revisado por otro equipo.
+2. Para el proyecto final: la primera tarea construida con `/sdd:implementar` en su sistema, sin datos de clientes.
+
+## Las cinco reglas de hoy
+
+1. No se escribe código sin un paquete aprobado por una persona.
+2. Primero la prueba que falla, y por la razón correcta. Después, el código mínimo.
+3. Nunca se cambia una prueba para que pase.
+4. Una tarea, sus archivos, un commit. Lo demás no se toca «de paso».
+5. Todo en verde no alcanza: el cambio lo revisa otro, contra la tarea y el diseño.
