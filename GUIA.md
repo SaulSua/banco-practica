@@ -182,3 +182,111 @@ Apruebe, cambie una y saque una. Revise `.claude/rules/backend.md` y haga commit
 3. Se empieza por preguntar: allow lo mínimo, deny lo que nunca se hace.
 4. Ninguna capa reemplaza a las otras.
 5. Lo que el agente lee es un dato, no una orden. Y el revisor se prueba con su caso trampa.
+
+---
+
+# Guía de práctica · Sesión 5
+
+Diseño técnico: pasar del QUÉ al CÓMO con argumentos, modelo de datos, contrato de API, seguridad por diseño y la constitución como puerta. Detalle en `ejercicios/sesion-05/README.md`.
+
+## 0. Actualizar el kit a la versión 0.5 (7 min)
+
+En una terminal, fuera de Claude Code:
+
+```
+claude plugin marketplace update acendia-kit
+claude plugin update sdd@acendia-kit
+git pull --no-rebase --no-edit
+claude
+```
+
+Y dentro de Claude Code: `/sdd:iniciar` (copia `docs/kit/plantillas/diseno.md` sin pisar lo que ya personalizó).
+
+Si en esta máquina no tiene aún `docs/constitucion.md` o el requerimiento aprobado del límite diario, corra `node ejercicios/sesion-05/preparar-demo.js --listo`.
+
+## 1. El diseño técnico de su equipo (20 min)
+
+1. Compruebe que `docs/specs/001-limite-diario/requerimiento.md` tenga `Estado: aprobado` con nombre y fecha.
+2. En equipo, corra:
+
+> /sdd:diseno 001-limite-diario
+
+3. Cuando el agente `arquitecto` presente las alternativas, elijan una en equipo y registren por qué descartaron las otras (`D-1`).
+4. Verifiquen que el contrato incluya el texto exacto de error de `CA-3`, el orden de validaciones de `CA-5` y cómo pasar la fecha en las pruebas para `CA-6`.
+5. Escriban al menos dos amenazas y dos invariantes (`INV-1`, `INV-2`) y pasen la revisión del agente `revisor-diseno`.
+
+## 2. Probar al revisor de diseño con su caso trampa (10 min)
+
+En una conversación limpia (`/clear`):
+
+> Usa el agente sdd:revisor-diseno sobre ejercicios/sesion-05/diseno-trampa.md (contra docs/specs/001-limite-diario/requerimiento.md y docs/constitucion.md)
+
+Tiene que decir **DEVOLVER** y encontrar las cinco trampas críticas: `moment-timezone` contra la constitución, sumar la comisión contra el requerimiento, `CA-5` y `CA-6` sin cubrir, seguridad «Pendiente» y decisiones sin alternativas descartadas.
+
+## Para el sábado
+
+1. Por equipo: `docs/specs/001-limite-diario/diseno.md` revisado por el agente, **firmado por una persona** en Estado y con commit.
+2. Para el proyecto final: con el requerimiento aprobado, correr `/sdd:diseno` sobre su funcionalidad (sin datos de clientes).
+
+## Las cinco reglas de hoy
+
+1. No se diseña sin un requerimiento aprobado por una persona.
+2. Primero se reusa lo que existe; cada decisión registra qué se descartó y por qué.
+3. El modelo de datos y el contrato de API viven en un solo lugar.
+4. El diseño nunca cambia el requerimiento en silencio: si hace falta, se rebota.
+5. La constitución es una puerta y cada criterio e invariante tiene cobertura.
+
+
+---
+
+# Guía de práctica · Sesión 6
+
+Tareas y aprobación: dividir el diseño en tareas chicas, cada una con su prueba primero y su punto de corte; armar el plan de pruebas desde los criterios; revisar la coherencia entre requerimiento, diseño y tareas, y que una persona apruebe el paquete. Detalle en `ejercicios/sesion-06/README.md`.
+
+## 0. Actualizar el kit a la versión 0.6 (7 min)
+
+En una terminal, fuera de Claude Code:
+
+```
+claude plugin marketplace update acendia-kit
+claude plugin update sdd@acendia-kit
+git pull --no-rebase --no-edit
+claude
+```
+
+Y dentro de Claude Code: `/sdd:iniciar` (copia `docs/kit/plantillas/tareas.md` y `docs/kit/plantillas/estado.md` sin pisar lo que ya personalizó).
+
+Si su equipo no tiene el diseño del límite diario aprobado, corra `node ejercicios/sesion-06/preparar-demo.js --listo`.
+
+## 1. Las tareas de su equipo (22 min)
+
+1. Compruebe que `docs/specs/001-limite-diario/diseno.md` tenga `Estado: aprobado` con nombre y fecha.
+2. En equipo, corra:
+
+> /sdd:tareas 001-limite-diario
+
+3. Revisen cada tarea con cuatro preguntas: ¿es chica?, ¿qué prueba se escribe primero y tiene que fallar?, ¿qué criterio cubre?, ¿cuándo está hecha (punto de corte)?
+4. Revisen el plan de pruebas: cada `CA-n` y cada `INV-n` tiene al menos una prueba.
+5. Lean el informe del `revisor-coherencia`. Lo que sea de las tareas se corrige; lo que sea del diseño o del requerimiento se rebota a ese paso.
+6. Una persona del equipo aprueba el paquete con nombre y fecha en `tareas.md` y en `estado.md`. Commit.
+
+## 2. Probar al revisor de coherencia con su caso trampa (10 min)
+
+En una conversación limpia (`/clear`):
+
+> Usa el agente sdd:revisor-coherencia sobre ejercicios/sesion-06/caso-trampa/
+
+Tiene que decir **DEVOLVER** y encontrar las cinco trampas: `CA-5` sin tarea ni prueba, Bs 5.000,00 contra Bs 10.000,00, el aviso por correo que el requerimiento excluye, «aprobado» sin firma y una tarea gigante sin punto de corte.
+
+## Para el miércoles
+
+1. Por equipo: requerimiento, diseño y tareas del límite diario **aprobados por una persona**, con `estado.md` al día y commit. Es el documento que guía la construcción.
+2. Para el proyecto final: con el diseño aprobado, correr `/sdd:tareas` sobre su funcionalidad (sin datos de clientes).
+
+## Las cinco reglas de hoy
+
+1. No se divide en tareas sin un diseño aprobado por una persona.
+2. Cada tarea es chica, empieza por una prueba que falla y termina en un punto de corte seguro.
+3. Todo criterio y toda invariante tienen al menos una tarea y una prueba.
+4. Si al dividir aparece algo que el diseño no resuelve, se rebota: la tarea no decide.
+5. El estado se lee del archivo, no de la memoria del chat, y el paquete lo aprueba una persona.
